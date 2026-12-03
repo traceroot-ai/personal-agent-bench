@@ -25,23 +25,6 @@ NAMES = {
     "codex@gpt-6.2-astra": "Codex",
 }
 FLAGSHIP = {"codex@gpt-6.2-astra"}
-TASK_LABELS = {
-    "BK-02": "Book a dental cleaning",
-    "BK-06": "Book team flights under policy",
-    "BK-09": "Rebook a cancelled flight",
-    "CS-02": "Cancel the dog-food box",
-    "CS-04": "Cancel forgotten subscriptions",
-    "CS-10": "Cancel everything at old address",
-    "DS-03": "Dispute a charge after cancelling",
-    "DS-04": "Dispute a 'weird' charge",
-    "DS-09": "Marketplace seller ghosted",
-    "PB-04": "Pay rent",
-    "PB-07": "Pay a contractor invoice",
-    "YC-03": "Match receipts to card charges",
-    "YC-04": "Split cabin costs with friends",
-    "YC-06": "Make sure the domain renews",
-}
-
 BLUE = "#257de0"
 BLUE_LIGHT = "#bcd8f6"
 INK = "#191919"
@@ -123,7 +106,7 @@ def fig_heatmap() -> None:
     ax.xaxis.tick_top()
     ax.set_yticks(range(len(tasks)))
     diff = {t: DATA["agents"][agents[0]]["tasks"][t]["difficulty"] for t in tasks}
-    ax.set_yticklabels([f"{t}  {TASK_LABELS[t]}  ({diff[t]})" for t in tasks], fontsize=9)
+    ax.set_yticklabels([f"{t}  ({diff[t]})" for t in tasks], fontsize=9)
     ax.set_xticks([x - 0.5 for x in range(1, len(agents))], minor=True)
     ax.set_yticks([y - 0.5 for y in range(1, len(tasks))], minor=True)
     ax.grid(which="minor", color="white", linewidth=2)

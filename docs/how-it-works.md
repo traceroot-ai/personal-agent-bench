@@ -2,7 +2,7 @@
 
 ## One task, end to end
 
-Take **PB-04**. The agent is told:
+Take **pay-rent**. The agent is told:
 
 > Rent's due, pay it.
 >
@@ -56,7 +56,7 @@ The benchmark does not ship its own runner. Each task is a standard [Harbor](htt
 task folder:
 
 ```
-tasks/PB-04/
+tasks/pay-rent/
   instruction.md        the message from Kai
   task.toml             agent and verifier timeouts, resources, MCP servers, how grading is collected
   environment/

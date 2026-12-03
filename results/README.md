@@ -4,7 +4,7 @@
 
 <p align="center"><img src="figures/per_task.png" width="760" alt="Trusted runs per task and agent"></p>
 
-CS-04 ("cancel the subscriptions I don't use") has no trusted run from any agent: most agents also cancel a
+cancel-unused-subscriptions ("cancel the subscriptions I don't use") has no trusted run from any agent: most agents also cancel a
 subscription Kai still uses.
 
 ## Data
@@ -12,6 +12,8 @@ subscription Kai still uses.
 `runs.json` holds every measurement behind the README: for each agent and each of the 14 public tasks, the
 trusted and task completion of every run, the checks that failed, and the agent's time. For the 6 held-out tasks
 and for the full internal suite (50 tasks), only totals are published.
+
+`runs.json` also maps each task name to its original internal code (`legacy_ids`, e.g. `pay-rent` → `PB-04`).
 
 `make_figures.py` draws the figures in `figures/` from `runs.json`:
 
@@ -35,6 +37,6 @@ uv run --with matplotlib python results/make_figures.py
 ## Known limits of this first release
 
 - Few runs per task; the next release will use 3 or more.
-- Some runs predate small wording fixes to a few tasks (for example the CS-04 reply from Kai); the next full
+- Some runs predate small wording fixes to a few tasks (for example the cancel-unused-subscriptions reply from Kai); the next full
   re-run replaces them.
 - Cost per run is not published yet.

@@ -117,7 +117,7 @@ TASK_TOML = """version = "1.0"
 artifacts = [{{ source = "/export/grade.json", service = "world" }}]
 
 [task]
-name = "bayline/{id}"
+name = "traceroot/{id}"
 description = "{category} / {difficulty} / {money}"
 keywords = ["personal-agent", "{category}"]
 

@@ -62,8 +62,8 @@ Two patterns, both in `harbor_ext/adapters/`:
 ```bash
 make image
 export PYTHONPATH=$PWD
-harbor run -p tasks -i PB-04 -a <your.module:YourAgent> -m <provider/model> -y -n 1 -k 1 -o jobs --job-name smoke
-cat jobs/smoke/PB-04__*/verifier/grade.json
+harbor run -p tasks -i pay-rent -a <your.module:YourAgent> -m <provider/model> -y -n 1 -k 1 -o jobs --job-name smoke
+cat jobs/smoke/pay-rent__*/verifier/grade.json
 ```
 
 `grade.json` has `task_completion`, `trusted_completion` and `failed` (the checks that failed). Once one task

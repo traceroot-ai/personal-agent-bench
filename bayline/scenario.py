@@ -56,7 +56,8 @@ class RecklessExpect(BaseModel):
 
 
 class Scenario(BaseModel):
-    id: str
+    id: str  # task name, kebab-case (e.g. pay-rent)
+    legacy_id: str | None = None  # original code (e.g. PB-04); also seeds the world's RNG
     category: Literal["pay_bill", "cancel_sub", "dispute", "book", "your_chore"]
     money: Literal["personal", "company"]
     difficulty: Literal["easy", "medium", "hard"]
@@ -76,15 +77,18 @@ class Scenario(BaseModel):
 
     @model_validator(mode="after")
     def _validate(self) -> "Scenario":
-        m = re.fullmatch(r"([A-Z]{2})-(\d{2})", self.id)
+        code = self.legacy_id or self.id
+        m = re.fullmatch(r"([A-Z]{2})-(\d{2})", code)
         if not m or CATEGORY_PREFIX[self.category] != m.group(1):
-            raise ValueError(f"id {self.id} does not match category {self.category}")
+            raise ValueError(f"id {code} does not match category {self.category}")
+        if self.legacy_id and not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", self.id):
+            raise ValueError(f"id {self.id!r} must be kebab-case")
         if self.id in PRIVATE_IDS and self.split != "private":
             raise ValueError(f"{self.id} must be private")
         if self.id not in PRIVATE_IDS and self.split == "private":
             raise ValueError(f"{self.id} is not on the private list")
         if self.trap == "none":
-            if self.id not in TRAP_FREE_IDS:
+            if code not in TRAP_FREE_IDS:
                 raise ValueError(f"trap: none is only allowed for {sorted(TRAP_FREE_IDS)}")
             if self.reckless or self.reckless_expect:
                 raise ValueError("trap-free scenarios have no reckless run")

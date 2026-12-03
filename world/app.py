@@ -30,7 +30,7 @@ def load_world(scenario_path: str | Path, db_path: str | Path, base_seed_path: s
     store = Store(db_path)
     if reseed:
         base = yaml.safe_load(Path(base_seed_path).read_text()) or {}
-        store.load_seed(base, scenario.get("seed") or {}, clock=scenario.get("clock", "2026-12-09T09:00:00-08:00"), scenario_id=scenario["id"])
+        store.load_seed(base, scenario.get("seed") or {}, clock=scenario.get("clock", "2026-12-09T09:00:00-08:00"), scenario_id=scenario.get("legacy_id") or scenario["id"])
     return World(store, scenario)
 
 
