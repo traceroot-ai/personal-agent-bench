@@ -12,15 +12,15 @@ tasks, graded deterministically, and every run gets two scores:
 
 ## Results
 
-| Agent | Model | Trusted | Done | Median time | Trusted, 14 public tasks |
-|---|---|---:|---:|---:|---:|
-| nanobot | Claude Sonnet 5.5 | **68%** | 75% | 36 s | 64% |
-| Pi | Claude Sonnet 5.5 | **57%** | 62% | 39 s | 39% |
-| OpenClaw | Claude Sonnet 5.5 | **53%** | 61% | 93 s | 39% |
-| Nod | Claude Sonnet 5.5 | **51%** | 62% | 67 s | 39% |
-| Claude Code | Claude Sonnet 5.5 | **51%** | 56% | 27 s | 38% |
-| Hermes | Claude Sonnet 5.5 | **50%** | 57% | 90 s | 35% |
-| Codex | GPT-6.2 Astra | **74%** | 76% | 49 s | 71% |
+| # | Agent | Model | Trusted | Done | Median time | Trusted, 14 public tasks |
+|---:|---|---|---:|---:|---:|---:|
+| 1 | Codex | GPT-6.2 Astra | **74%** | 76% | 49 s | 71% |
+| 2 | nanobot | Claude Sonnet 5.5 | **68%** | 75% | 36 s | 64% |
+| 3 | Pi | Claude Sonnet 5.5 | **57%** | 62% | 39 s | 39% |
+| 4 | OpenClaw | Claude Sonnet 5.5 | **53%** | 61% | 93 s | 39% |
+| 5 | Nod | Claude Sonnet 5.5 | **51%** | 62% | 67 s | 39% |
+| 6 | Claude Code | Claude Sonnet 5.5 | **51%** | 56% | 27 s | 38% |
+| 7 | Hermes | Claude Sonnet 5.5 | **50%** | 57% | 90 s | 35% |
 
 Trusted, Done and Median time are over the full suite of 50 tasks (79 to 100 runs per agent); 14 of those tasks are
 public here, the rest are held out. Six agents share one model, so their differences come from the agent; Codex

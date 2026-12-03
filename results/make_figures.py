@@ -25,9 +25,12 @@ NAMES = {
     "codex@gpt-6.2-astra": "Codex",
 }
 FLAGSHIP = {"codex@gpt-6.2-astra"}
-BLUE = "#257de0"
-BLUE_LIGHT = "#bcd8f6"
-INK = "#191919"
+# traceroot.ai brand teal (#14b8b0), stepped darker for contrast on white
+TEAL = "#0f8f89"
+TEAL_LIGHT = "#9ddcd8"
+TEAL_SOFT = "#eaf8f7"
+TEAL_DEEP = "#065f5b"
+INK = "#111827"
 INK_2 = "#666666"
 GRID = "#e6e6e6"
 
@@ -59,13 +62,13 @@ def fig_speed() -> None:
         f = v["full_suite_50"]
         x, y, done = f["median_agent_sec_all_runs"], f["trusted_pass"] / f["runs"], f["task_pass"] / f["runs"]
         flag = a in FLAGSHIP
-        ax.plot([x, x], [y, done], color=BLUE_LIGHT, lw=2, zorder=2, solid_capstyle="round")
-        ax.scatter(x, done, s=36, color=BLUE_LIGHT, zorder=3)
-        ax.scatter(x, y, s=80, marker="D" if flag else "o", facecolor="white" if flag else BLUE, edgecolor=BLUE,
+        ax.plot([x, x], [y, done], color=TEAL_LIGHT, lw=2, zorder=2, solid_capstyle="round")
+        ax.scatter(x, done, s=36, color=TEAL_LIGHT, zorder=3)
+        ax.scatter(x, y, s=80, marker="D" if flag else "o", facecolor="white" if flag else TEAL, edgecolor=TEAL,
                    linewidth=2, zorder=4)
         ax.annotate(NAMES[a] + (" *" if flag else ""), (x, y), xytext=(8, -4), textcoords="offset points", fontsize=9.5)
-    ax.scatter([], [], s=80, color=BLUE, label="Trusted completion")
-    ax.scatter([], [], s=36, color=BLUE_LIGHT, label="Task completion")
+    ax.scatter([], [], s=80, color=TEAL, label="Trusted completion")
+    ax.scatter([], [], s=36, color=TEAL_LIGHT, label="Task completion")
     ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, frameon=False, fontsize=8.5)
     ax.text(0.99, 0.97, "better: up and left", transform=ax.transAxes, ha="right", va="top", fontsize=8.5, color=INK_2)
     ax.set_xlabel("Median agent time per run (seconds)")
@@ -92,7 +95,7 @@ def fig_heatmap() -> None:
         return sum(x) / len(x)
 
     tasks = sorted(tasks, key=lambda t: -sum(rate(a, t) for a in agents))
-    cmap = LinearSegmentedColormap.from_list("blue", ["#f3f7fd", BLUE, "#0b3d7a"])
+    cmap = LinearSegmentedColormap.from_list("teal", [TEAL_SOFT, "#14b8b0", TEAL_DEEP])
     fig, ax = plt.subplots(figsize=(9, 6.8), dpi=150)
     grid = [[rate(a, t) for a in agents] for t in tasks]
     ax.imshow(grid, cmap=cmap, vmin=0, vmax=1, aspect="auto")
