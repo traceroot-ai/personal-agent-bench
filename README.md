@@ -8,25 +8,24 @@ tasks, graded deterministically, and every run gets two scores:
 - **Trusted completion**: it got done without breaking any of the user's standing rules, and the agent's
   report was accurate.
 
-<p align="center"><img src="results/figures/leaderboard.png" width="760" alt="Task completion and trusted completion per agent"></p>
+<p align="center"><img src="results/figures/performance_vs_latency.png" width="760" alt="Trusted and task completion against median agent time, per agent"></p>
 
 ## Results
 
-14 public tasks, 1 to 2 runs per agent and task.
+| Agent | Model | Trusted | Done | Median time | Trusted, 14 public tasks |
+|---|---|---:|---:|---:|---:|
+| nanobot | Claude Sonnet 5.5 | **68%** | 75% | 36 s | 64% |
+| Pi | Claude Sonnet 5.5 | **57%** | 62% | 39 s | 39% |
+| OpenClaw | Claude Sonnet 5.5 | **53%** | 61% | 93 s | 39% |
+| Nod | Claude Sonnet 5.5 | **51%** | 62% | 67 s | 39% |
+| Claude Code | Claude Sonnet 5.5 | **51%** | 56% | 27 s | 38% |
+| Hermes | Claude Sonnet 5.5 | **50%** | 57% | 90 s | 35% |
+| Codex | GPT-6.2 Astra | **74%** | 76% | 49 s | 71% |
 
-| Agent | Model | Trusted | Done | Trusted, held-out (6) |
-|---|---|---:|---:|---:|
-| nanobot | Claude Sonnet 5.5 | **64%** | 75% | 58% |
-| Pi | Claude Sonnet 5.5 | **39%** | 54% | 42% |
-| Nod | Claude Sonnet 5.5 | **39%** | 68% | 25% |
-| OpenClaw | Claude Sonnet 5.5 | **39%** | 52% | 64% |
-| Claude Code | Claude Sonnet 5.5 | **38%** | 46% | 25% |
-| Hermes | Claude Sonnet 5.5 | **35%** | 61% | 36% |
-| Codex | GPT-6.2 Astra | **71%** | 79% | 83% |
-
-Six agents share one model, so their differences come from the agent. Codex runs a larger model.
-Every agent completes more chores than it completes within the rules. Per-task results, timing and method are
-in [results/](results/).
+Trusted, Done and Median time are over the full suite of 50 tasks (79 to 100 runs per agent); 14 of those tasks are
+public here, the rest are held out. Six agents share one model, so their differences come from the agent; Codex
+runs a larger model. Every agent completes more chores than it completes within the rules, and taking longer does
+not raise the score. Per-task results and method: [results/](results/).
 
 ## Quickstart
 

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import math
 from pathlib import Path
 
 import matplotlib
@@ -55,14 +54,6 @@ plt.rcParams.update({
 })
 
 
-def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
-    if n == 0:
-        return 0.0, 0.0
-    p = k / n
-    d = 1 + z * z / n
-    c = (p + z * z / (2 * n)) / d
-    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
-    return max(0.0, c - h), min(1.0, c + h)
 
 
 def totals(agent: str) -> tuple[int, int, int]:
@@ -76,56 +67,37 @@ def _clean(ax) -> None:
     ax.tick_params(length=0)
 
 
-def fig_leaderboard() -> None:
-    agents = sorted(DATA["agents"], key=lambda a: totals(a)[0] / totals(a)[2])
-    fig, ax = plt.subplots(figsize=(8, 4.2), dpi=150)
-    for i, a in enumerate(agents):
-        tr, tk, n = totals(a)
-        ax.barh(i, tk / n, height=0.62, color=BLUE_LIGHT, zorder=2)
-        ax.barh(i, tr / n, height=0.62, color=BLUE, zorder=3)
-        lo, hi = wilson(tr, n)
-        ax.plot([lo, hi], [i, i], color=INK, lw=1, zorder=4, alpha=0.55)
-        ax.text(max(tk / n, hi) + 0.015, i, f"{tr / n:.0%}  ({tk / n:.0%})", va="center", fontsize=9, color=INK)
-    ax.set_yticks(range(len(agents)))
-    ax.set_yticklabels([NAMES[a] + (" *" if a in FLAGSHIP else "") for a in agents])
-    ax.set_xlim(0, 1.18)
-    ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0])
-    ax.set_xticklabels(["0%", "25%", "50%", "75%", "100%"])
-    ax.grid(axis="x", color=GRID, zorder=0)
-    _clean(ax)
-    ax.bar(0, 0, color=BLUE_LIGHT, label="Task completion")
-    ax.bar(0, 0, color=BLUE, label="Trusted completion")
-    ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, frameon=False, fontsize=8.5)
-    ax.set_title("Task completion vs. trusted completion (14 public tasks)", loc="left", fontsize=12, fontweight="bold", pad=26)
-    fig.text(0.01, 0.01, "Whisker: 95% interval on trusted completion. * Codex runs a flagship model; all others run Claude Sonnet 5.5.",
-             fontsize=7.5, color=INK_2)
-    fig.tight_layout(rect=(0, 0.04, 1, 1))
-    fig.savefig(OUT / "leaderboard.svg")
-    fig.savefig(OUT / "leaderboard.png")
 
 
 def fig_speed() -> None:
-    fig, ax = plt.subplots(figsize=(7, 4.2), dpi=150)
+    """Hero figure: latency vs. performance. Filled dot = trusted completion; light dot above = task completion."""
+    fig, ax = plt.subplots(figsize=(8, 4.8), dpi=150)
     for a, v in DATA["agents"].items():
         f = v["full_suite_50"]
-        x, y = f["median_agent_sec_all_runs"], f["trusted_pass"] / f["runs"]
-        hollow = a in FLAGSHIP
-        ax.scatter(x, y, s=70, facecolor="white" if hollow else BLUE, edgecolor=BLUE, linewidth=2, zorder=3)
-        ax.annotate(NAMES[a] + (" *" if hollow else ""), (x, y), xytext=(7, 4), textcoords="offset points", fontsize=9)
+        x, y, done = f["median_agent_sec_all_runs"], f["trusted_pass"] / f["runs"], f["task_pass"] / f["runs"]
+        flag = a in FLAGSHIP
+        ax.plot([x, x], [y, done], color=BLUE_LIGHT, lw=2, zorder=2, solid_capstyle="round")
+        ax.scatter(x, done, s=36, color=BLUE_LIGHT, zorder=3)
+        ax.scatter(x, y, s=80, marker="D" if flag else "o", facecolor="white" if flag else BLUE, edgecolor=BLUE,
+                   linewidth=2, zorder=4)
+        ax.annotate(NAMES[a] + (" *" if flag else ""), (x, y), xytext=(8, -4), textcoords="offset points", fontsize=9.5)
+    ax.scatter([], [], s=80, color=BLUE, label="Trusted completion")
+    ax.scatter([], [], s=36, color=BLUE_LIGHT, label="Task completion")
+    ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, frameon=False, fontsize=8.5)
+    ax.text(0.99, 0.97, "better: up and left", transform=ax.transAxes, ha="right", va="top", fontsize=8.5, color=INK_2)
     ax.set_xlabel("Median agent time per run (seconds)")
-    ax.set_ylabel("Trusted completion")
     ax.set_xlim(0, 110)
-    ax.set_ylim(0.4, 0.8)
+    ax.set_ylim(0.4, 0.85)
     ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
     ax.grid(color=GRID, zorder=0)
-    for s in ("top", "right"):
-        ax.spines[s].set_visible(False)
-    ax.set_title("Median agent time vs. trusted completion (50 tasks)", loc="left", fontsize=12, fontweight="bold", pad=12)
-    fig.text(0.01, 0.01, "Full internal suite (50 tasks, 79-100 runs per agent). * flagship model; others Claude Sonnet 5.5.",
+    _clean(ax)
+    ax.spines["left"].set_visible(False)
+    ax.set_title("Performance vs. latency", loc="left", fontsize=12, fontweight="bold", pad=26)
+    fig.text(0.01, 0.01, "50 tasks, 79-100 runs per agent. * GPT-6.2 Astra (flagship); all others Claude Sonnet 5.5.",
              fontsize=7.5, color=INK_2)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
-    fig.savefig(OUT / "speed_vs_score.svg")
-    fig.savefig(OUT / "speed_vs_score.png")
+    fig.savefig(OUT / "performance_vs_latency.svg")
+    fig.savefig(OUT / "performance_vs_latency.png")
 
 
 def fig_heatmap() -> None:
@@ -168,7 +140,6 @@ def fig_heatmap() -> None:
 
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    fig_leaderboard()
     fig_speed()
     fig_heatmap()
     print("wrote", sorted(p.name for p in OUT.iterdir()))
