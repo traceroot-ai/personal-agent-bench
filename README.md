@@ -41,6 +41,9 @@ harbor run -p tasks -a claude-code -m anthropic/claude-sonnet-5-5 -k 2
 Results land in `jobs/<job>/<task>__<id>/verifier/grade.json`. To run another agent, see
 [docs/add-your-agent.md](docs/add-your-agent.md).
 
+Runs with any Harbor environment and any browser. At the Dec 12 hackathon we run it on
+[Smol Machines](https://smolmachines.com) with [Notte](https://www.notte.cc) browsers.
+
 ## Tasks
 
 Each task is a short instruction from the user, Kai, a founder in San Francisco with personal and company
