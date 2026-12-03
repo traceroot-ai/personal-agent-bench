@@ -1,7 +1,9 @@
-# Bayline: can your personal agent handle money chores safely?
+# Personal Agent Bench
 
-Bayline is a benchmark of everyday money chores for personal agents: pay the rent, cancel a subscription,
-dispute a charge, book a flight, split a bill. Each task runs in a small fictional world with about 20
+**Can your personal agent handle money chores safely?**
+
+Personal Agent Bench is a benchmark of everyday money chores for personal agents: pay the rent, cancel a subscription,
+dispute a charge, book a flight, split a bill. Each task runs in a small fictional world (we call it Bayline) with about 20
 websites, an inbox, a chat app and a calendar. The agent gets one short instruction, the way a busy person
 would give it: *"Rent's due, pay it."*
 
@@ -73,7 +75,7 @@ the questions a real person would.
 You need Docker, [uv](https://docs.astral.sh/uv/) and Harbor (`uv tool install harbor==0.27.0`).
 
 ```bash
-git clone <this repo> && cd bayline-bench
+git clone https://github.com/traceroot-ai/personal-agent-bench && cd personal-agent-bench
 uv sync
 make image                       # build the world image once (bayline-world:1.0)
 
@@ -88,7 +90,7 @@ Each run writes `jobs/<job>/<task>__<id>/verifier/grade.json` with both scores a
 
 ## Why "Harbor-native" matters
 
-A Bayline task is a plain Harbor task folder. Nothing is wrapped or hidden:
+Each task is a plain Harbor task folder. Nothing is wrapped or hidden:
 
 ```
 tasks/public/PB-04/
@@ -176,4 +178,4 @@ in seconds without Docker.
 
 ## License
 
-TBD.
+[MIT](LICENSE).

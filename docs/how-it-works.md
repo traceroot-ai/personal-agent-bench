@@ -1,4 +1,4 @@
-# How Bayline works
+# How Personal Agent Bench works
 
 ## One task, end to end
 
@@ -52,7 +52,7 @@ balance before paying" are checked. No LLM is involved in the score.
 
 ## Why it is a Harbor task
 
-Bayline does not ship its own runner. Each task is a standard [Harbor](https://github.com/laude-institute/harbor)
+The benchmark does not ship its own runner. Each task is a standard [Harbor](https://github.com/laude-institute/harbor)
 task folder:
 
 ```

@@ -1,7 +1,7 @@
 [project]
 name = "bayline"
 version = "0.1.0"
-description = "Personal-agent benchmark: a fictional world of websites, apps and money, graded deterministically."
+description = "Personal Agent Bench: everyday money chores for personal agents, Harbor-native, graded deterministically."
 requires-python = ">=3.12"
 dependencies = [
   "fastapi>=0.115",

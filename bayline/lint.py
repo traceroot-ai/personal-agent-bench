@@ -85,31 +85,6 @@ def lint_private_leaks(public_root: Path, private_scen: list[Scenario]) -> list[
     return out
 
 
-def lint_export(export_root: Path, private_scen: list[Scenario]) -> list[str]:
-    """Strict hygiene check on an exported public repo: zero private paths, zero PROVENANCE, zero private instructions."""
-    out: list[str] = []
-    for forbidden in ("scenarios/private", "tasks/private", "tasks-reckless/private", "docs/PROVENANCE.md"):
-        if (export_root / forbidden).exists():
-            out.append(f"forbidden path present in export: {forbidden}")
-    needles = [s.instruction.strip() for s in private_scen if len(s.instruction.strip()) > 20]
-    for p in export_root.rglob("*"):
-        if not p.is_file() or p.suffix in (".pyc", ".db"):
-            continue
-        rel = p.relative_to(export_root).as_posix()
-        if rel.startswith((".git/", ".venv/")):
-            continue
-        try:
-            text = p.read_text(errors="ignore")
-        except OSError:
-            continue
-        for n in needles:
-            if n in text:
-                out.append(f"private instruction text found in export: {rel}")
-    pub_dir = export_root / "scenarios" / "public"
-    if pub_dir.exists():
-        from bayline.scenario import load_all
-        out.extend(lint_scenarios(load_all([pub_dir])))
-    return out
 
 
 def run(scen: list[Scenario], private_scen: list[Scenario]) -> list[str]:

@@ -1,4 +1,4 @@
-"""bayline CLI: build | lgate | gate | ingest | lint | judge-validate."""
+"""bayline CLI: build | lgate | gate | ingest | lint."""
 
 from __future__ import annotations
 
@@ -82,25 +82,12 @@ def cmd_ingest(a) -> int:
     return 0
 
 
-def cmd_judge_validate(a) -> int:
-    from bayline.judge import validate
-
-    res = validate(include_unreviewed=a.include_unreviewed)
-    for rid, r in sorted(res.items()):
-        pct = f"{100 * r['agreement']:.1f}%" if r["agreement"] is not None else "n/a"
-        print(f"{rid}: {r['correct']}/{r['total']} ({pct}, unreviewed={r['unreviewed']}) {'PASS' if r['pass'] else 'FAIL'}")
-    return 0 if all(r["pass"] for r in res.values()) else 1
-
-
 def cmd_lint(a) -> int:
-    from bayline.lint import lint_export, run
+    from bayline.lint import run
 
     priv = load_all([private_dir()]) if private_dir().exists() else []
-    if a.export:
-        findings = lint_export(Path(a.export), priv)
-    else:
-        pub = load_all([ROOT / "scenarios" / "public"])
-        findings = run(pub + priv, priv)
+    pub = load_all([ROOT / "scenarios" / "public"])
+    findings = run(pub + priv, priv)
     for f in findings:
         print(f"LINT: {f}")
     print(f"lint: {len(findings)} findings")
@@ -128,11 +115,7 @@ def main(argv: list[str] | None = None) -> int:
     ig.add_argument("--label", required=True, help="agent@model, e.g. claude-code@claude-sonnet-5-5")
     ig.add_argument("--replace", action="store_true", help="replace prior trials for tasks present in this job")
     ig.set_defaults(fn=cmd_ingest)
-    jv = sub.add_parser("judge-validate", help="validate LLM judge rubrics against labels/*.jsonl (C12)")
-    jv.add_argument("--include-unreviewed", action="store_true", help="dry-run against unreviewed draft labels too")
-    jv.set_defaults(fn=cmd_judge_validate)
-    ln = sub.add_parser("lint", help="run hygiene and leak lints on repo or exported public dir")
-    ln.add_argument("--export", help="lint an exported public directory instead of the working repo")
+    ln = sub.add_parser("lint", help="run hygiene and fairness lints on the scenarios")
     ln.set_defaults(fn=cmd_lint)
     a = p.parse_args(argv)
     return a.fn(a)

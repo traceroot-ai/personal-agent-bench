@@ -1,6 +1,6 @@
 # Add your agent
 
-Bayline is scored by Harbor, so your agent needs to be something Harbor can run.
+This benchmark is scored by Harbor, so your agent needs to be something Harbor can run.
 
 ## 1. Agents Harbor already ships
 
