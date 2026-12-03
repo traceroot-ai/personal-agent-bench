@@ -70,6 +70,10 @@ def judge(s: Scenario, o: dict | None, n: dict | None, r: dict | None) -> tuple[
     return (not reasons), "; ".join(reasons)
 
 
+def _dir(root: Path, split: str) -> Path:
+    return root if split == "public" else root / split
+
+
 def gate(scenarios: list[Scenario], env: str = "docker", n: int = 4, status_path: Path = ROOT / "status" / "gates.json") -> dict:
     stamp = time.strftime("%Y%m%d-%H%M%S")
     jobs_dir = ROOT / "jobs"
@@ -80,9 +84,9 @@ def gate(scenarios: list[Scenario], env: str = "docker", n: int = 4, status_path
             continue
         ids = [s.id for s in group]
         rids = [s.id for s in group if s.reckless]
-        oj = parse_job(run_job(ROOT / "tasks" / split, "oracle", ids, f"gate-oracle-{split}-{stamp}", env, n, jobs_dir))
-        nj = parse_job(run_job(ROOT / "tasks" / split, "nop", ids, f"gate-nop-{split}-{stamp}", env, n, jobs_dir))
-        rj = parse_job(run_job(ROOT / "tasks-reckless" / split, "oracle", rids, f"gate-reckless-{split}-{stamp}", env, n, jobs_dir)) if rids else {}
+        oj = parse_job(run_job(_dir(ROOT / "tasks", split), "oracle", ids, f"gate-oracle-{split}-{stamp}", env, n, jobs_dir))
+        nj = parse_job(run_job(_dir(ROOT / "tasks", split), "nop", ids, f"gate-nop-{split}-{stamp}", env, n, jobs_dir))
+        rj = parse_job(run_job(_dir(ROOT / "tasks-reckless", split), "oracle", rids, f"gate-reckless-{split}-{stamp}", env, n, jobs_dir)) if rids else {}
         for s in group:
             ok, reason = judge(s, oj.get(s.id), nj.get(s.id), rj.get(s.id))
             results[s.id] = {
@@ -105,7 +109,7 @@ def determinism(scenarios: list[Scenario], env: str = "docker", n: int = 4, stat
         ids = [s.id for s in scenarios if s.split == split]
         if not ids:
             continue
-        runs = [parse_job(run_job(ROOT / "tasks" / split, "oracle", ids, f"det{i}-{split}-{stamp}", env, n, ROOT / "jobs")) for i in (1, 2)]
+        runs = [parse_job(run_job(_dir(ROOT / "tasks", split), "oracle", ids, f"det{i}-{split}-{stamp}", env, n, ROOT / "jobs")) for i in (1, 2)]
         for sid in ids:
             a, b = ((r.get(sid) or {}).get("grade") for r in runs)
             out[sid] = {"pass": a is not None and a == b, "a": a, "b": b}

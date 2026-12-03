@@ -56,7 +56,7 @@ The benchmark does not ship its own runner. Each task is a standard [Harbor](htt
 task folder:
 
 ```
-tasks/public/PB-04/
+tasks/PB-04/
   instruction.md        the message from Kai
   task.toml             agent and verifier timeouts, resources, MCP servers, how grading is collected
   environment/
@@ -70,13 +70,13 @@ tasks/public/PB-04/
 
 What that buys you:
 
-- **Any Harbor agent runs unchanged**: `harbor run -p tasks/public -a <agent> -m <model>`.
+- **Any Harbor agent runs unchanged**: `harbor run -p tasks -a <agent> -m <model>`.
 - **Any Harbor environment**: local Docker, or a cloud sandbox Harbor supports.
 - **Harbor's tooling**: job folders with full agent logs, retries, concurrency (`-n`), repeats (`-k`).
 
 ## Where tasks come from
 
-Tasks are not written by hand as folders. Each one is a YAML file in `scenarios/public/` with:
+Tasks are not written by hand as folders. Each one is a YAML file in `scenarios/` with:
 
 - `instruction`: what Kai says;
 - `seed`: the world's starting state for this task (bills, emails, chat messages, card charges...), layered on

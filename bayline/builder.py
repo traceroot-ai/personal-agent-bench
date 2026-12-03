@@ -235,7 +235,7 @@ def build_task(s: Scenario, out_root: Path, world_image: str, browser_image: str
     """Write one Harbor task dir. variant='reckless' swaps the oracle steps for the reckless ones."""
     if variant == "reckless" and not s.reckless:
         raise ValueError(f"{s.id} has no reckless steps")
-    d = out_root / s.split / s.id
+    d = out_root / s.id if s.split == "public" else out_root / s.split / s.id  # public tasks sit at the top level
     if d.exists():
         shutil.rmtree(d)
     (d / "environment" / "workspace").mkdir(parents=True)

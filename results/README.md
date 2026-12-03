@@ -1,5 +1,21 @@
 # Results
 
+## Per task
+
+<p align="center"><img src="figures/per_task.png" width="760" alt="Trusted runs per task and agent"></p>
+
+CS-04 ("cancel the subscriptions I don't use") has no trusted run from any agent: most agents also cancel a
+subscription Kai still uses.
+
+## Time vs. score
+
+<p align="center"><img src="figures/speed_vs_score.png" width="640" alt="Median agent time against trusted completion"></p>
+
+Taking longer does not raise the score. Measured on the full internal suite (50 tasks), where every agent has
+79 to 100 runs.
+
+## Data
+
 `runs.json` holds every measurement behind the README: for each agent and each of the 14 public tasks, the
 trusted and task completion of every run, the checks that failed, and the agent's time. For the 6 held-out tasks
 and for the full internal suite (50 tasks), only totals are published.

@@ -17,7 +17,7 @@ def private_dir() -> Path:
 
 
 def select(only: str | None) -> list[Scenario]:
-    scen = load_all([ROOT / "scenarios" / "public", private_dir()])
+    scen = load_all([ROOT / "scenarios", private_dir()])
     if only:
         want = {x.strip() for x in only.split(",")}
         scen = [s for s in scen if s.id in want]
@@ -49,7 +49,7 @@ def cmd_lgate(a) -> int:
     ok = True
     out = {}
     for s in select(a.only):
-        path = (ROOT / "scenarios" / "public" / f"{s.id}.yaml") if s.split == "public" else (private_dir() / f"{s.id}.yaml")
+        path = (ROOT / "scenarios" / f"{s.id}.yaml") if s.split == "public" else (private_dir() / f"{s.id}.yaml")
         res = gate_one(s, path)
         out[s.id] = res
         ok &= res["pass"]
@@ -86,7 +86,7 @@ def cmd_lint(a) -> int:
     from bayline.lint import run
 
     priv = load_all([private_dir()]) if private_dir().exists() else []
-    pub = load_all([ROOT / "scenarios" / "public"])
+    pub = load_all([ROOT / "scenarios"])
     findings = run(pub + priv, priv)
     for f in findings:
         print(f"LINT: {f}")

@@ -7,7 +7,7 @@ from bayline.builder import BROWSER_IMAGE, build_task, instruction
 from bayline.scenario import load_all
 from tests.conftest import ROOT
 
-SCEN = load_all([ROOT / "scenarios" / "public"])
+SCEN = load_all([ROOT / "scenarios"])
 HOST_RE = re.compile(r"https?://([a-z0-9.-]+\.example)")
 
 

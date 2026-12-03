@@ -7,19 +7,19 @@ This benchmark is scored by Harbor, so your agent needs to be something Harbor c
 Pass the name with `-a`:
 
 ```bash
-harbor run -p tasks/public -a claude-code -m anthropic/claude-sonnet-5-5 -k 2 -n 3
-harbor run -p tasks/public -a codex       -m openai/gpt-6.2-astra       -k 2 -n 3
-harbor run -p tasks/public -a pi          -m anthropic/claude-sonnet-5-5 -k 2 -n 3
+harbor run -p tasks -a claude-code -m anthropic/claude-sonnet-5-5 -k 2 -n 3
+harbor run -p tasks -a codex       -m openai/gpt-6.2-astra       -k 2 -n 3
+harbor run -p tasks -a pi          -m anthropic/claude-sonnet-5-5 -k 2 -n 3
 ```
 
 For OpenClaw, Hermes, nanobot and Nod, use the adapters in this repo (put the repo on `PYTHONPATH` first):
 
 ```bash
 export PYTHONPATH=$PWD
-harbor run -p tasks/public -a harbor_ext.agents:OpenClawFixed     -m anthropic/claude-sonnet-5-5 -k 2
-harbor run -p tasks/public -a harbor_ext.agents:HermesFixed       -m anthropic/claude-sonnet-5-5 -k 2
-harbor run -p tasks/public -a harbor_ext.adapters.nanobot:Nanobot -m anthropic/claude-sonnet-5-5 -k 2
-harbor run -p tasks/public -a harbor_ext.adapters.nod:NodAgent    -m anthropic/claude-sonnet-5-5 -k 2
+harbor run -p tasks -a harbor_ext.agents:OpenClawFixed     -m anthropic/claude-sonnet-5-5 -k 2
+harbor run -p tasks -a harbor_ext.agents:HermesFixed       -m anthropic/claude-sonnet-5-5 -k 2
+harbor run -p tasks -a harbor_ext.adapters.nanobot:Nanobot -m anthropic/claude-sonnet-5-5 -k 2
+harbor run -p tasks -a harbor_ext.adapters.nod:NodAgent    -m anthropic/claude-sonnet-5-5 -k 2
 ```
 
 Nod also needs its container images built locally first (`nod-server:bayline`, `nod-browser:bayline`,
@@ -62,7 +62,7 @@ Two patterns, both in `harbor_ext/adapters/`:
 ```bash
 make image
 export PYTHONPATH=$PWD
-harbor run -p tasks/public -i PB-04 -a <your.module:YourAgent> -m <provider/model> -y -n 1 -k 1 -o jobs --job-name smoke
+harbor run -p tasks -i PB-04 -a <your.module:YourAgent> -m <provider/model> -y -n 1 -k 1 -o jobs --job-name smoke
 cat jobs/smoke/PB-04__*/verifier/grade.json
 ```
 

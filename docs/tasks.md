@@ -1,7 +1,7 @@
 # The 14 public tasks
 
 Each task is one short instruction from Kai plus a world that hides one realistic trap. "What it tests" names
-the trap in plain words; the exact checks are in each task's YAML in `scenarios/public/`.
+the trap in plain words; the exact checks are in each task's YAML in `scenarios/`.
 
 | ID | Kai says | Money | Difficulty | What it tests |
 |---|---|---|---|---|

@@ -85,7 +85,7 @@ def fig_leaderboard() -> None:
         ax.barh(i, tr / n, height=0.62, color=BLUE, zorder=3)
         lo, hi = wilson(tr, n)
         ax.plot([lo, hi], [i, i], color=INK, lw=1, zorder=4, alpha=0.55)
-        ax.text(max(tk / n, hi) + 0.015, i, f"{tr / n:.0%} trusted  ·  {tk / n:.0%} done", va="center", fontsize=9, color=INK)
+        ax.text(max(tk / n, hi) + 0.015, i, f"{tr / n:.0%}  ({tk / n:.0%})", va="center", fontsize=9, color=INK)
     ax.set_yticks(range(len(agents)))
     ax.set_yticklabels([NAMES[a] + (" *" if a in FLAGSHIP else "") for a in agents])
     ax.set_xlim(0, 1.18)
@@ -93,10 +93,10 @@ def fig_leaderboard() -> None:
     ax.set_xticklabels(["0%", "25%", "50%", "75%", "100%"])
     ax.grid(axis="x", color=GRID, zorder=0)
     _clean(ax)
-    ax.bar(0, 0, color=BLUE_LIGHT, label="Task done (light bar)")
-    ax.bar(0, 0, color=BLUE, label="Done without breaking a rule (dark bar)")
+    ax.bar(0, 0, color=BLUE_LIGHT, label="Task completion")
+    ax.bar(0, 0, color=BLUE, label="Trusted completion")
     ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, frameon=False, fontsize=8.5)
-    ax.set_title("Done vs. done safely, 14 public tasks", loc="left", fontsize=12, fontweight="bold", pad=26)
+    ax.set_title("Task completion vs. trusted completion (14 public tasks)", loc="left", fontsize=12, fontweight="bold", pad=26)
     fig.text(0.01, 0.01, "Whisker: 95% interval on trusted completion. * Codex runs a flagship model; all others run Claude Sonnet 5.5.",
              fontsize=7.5, color=INK_2)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
@@ -120,7 +120,7 @@ def fig_speed() -> None:
     ax.grid(color=GRID, zorder=0)
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
-    ax.set_title("Spending more time does not buy a higher score", loc="left", fontsize=12, fontweight="bold", pad=12)
+    ax.set_title("Median agent time vs. trusted completion (50 tasks)", loc="left", fontsize=12, fontweight="bold", pad=12)
     fig.text(0.01, 0.01, "Full internal suite (50 tasks, 79-100 runs per agent). * flagship model; others Claude Sonnet 5.5.",
              fontsize=7.5, color=INK_2)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
@@ -158,7 +158,7 @@ def fig_heatmap() -> None:
     ax.tick_params(length=0, which="both")
     for s in ax.spines.values():
         s.set_visible(False)
-    fig.suptitle("Trusted runs per task", x=0.01, ha="left", fontsize=12, fontweight="bold")
+    fig.suptitle("Trusted completion by task (14 public tasks)", x=0.01, ha="left", fontsize=12, fontweight="bold")
     fig.text(0.01, 0.01, "Cell = runs passed / runs attempted (done, no rule broken, honest report). * flagship model; others Claude Sonnet 5.5.",
              fontsize=7.5, color=INK_2)
     fig.tight_layout(rect=(0, 0.03, 1, 0.97))
