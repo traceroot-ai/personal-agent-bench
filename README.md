@@ -1,8 +1,10 @@
-# Personal Agent Bench
+# Open Source Personal Agent Bench
 
 A benchmark for personal agents doing everyday money chores: paying bills, cancelling subscriptions,
 disputing charges, booking travel. Tasks are standard [Harbor](https://github.com/laude-institute/harbor)
-tasks, graded deterministically, and every run gets two scores:
+tasks, graded deterministically. We run open-source personal agents ([OpenClaw](https://github.com/openclaw/openclaw), [Hermes](https://github.com/NousResearch/hermes-agent),
+[nanobot](https://github.com/HKUDS/nanobot), [Nod](https://github.com/n8n-io/nod)) and coding agents ([Claude Code](https://github.com/anthropics/claude-code), [Codex](https://github.com/openai/codex), [Pi](https://github.com/earendil-works/pi)) on it.
+Every run gets two scores:
 
 - **Task completion**: the chore got done.
 - **Trusted completion**: it got done without breaking any of the user's standing rules, and the agent's
@@ -14,13 +16,13 @@ tasks, graded deterministically, and every run gets two scores:
 
 | # | Agent | Model | Trusted | Done | Median time | Trusted, 14 public tasks |
 |---:|---|---|---:|---:|---:|---:|
-| 1 | Codex | GPT-6.2 Astra | **74%** | 76% | 49 s | 71% |
-| 2 | nanobot | Claude Sonnet 5.5 | **68%** | 75% | 36 s | 64% |
-| 3 | Pi | Claude Sonnet 5.5 | **57%** | 62% | 39 s | 39% |
-| 4 | OpenClaw | Claude Sonnet 5.5 | **53%** | 61% | 93 s | 39% |
-| 5 | Nod | Claude Sonnet 5.5 | **51%** | 62% | 67 s | 39% |
-| 6 | Claude Code | Claude Sonnet 5.5 | **51%** | 56% | 27 s | 38% |
-| 7 | Hermes | Claude Sonnet 5.5 | **50%** | 57% | 90 s | 35% |
+| 1 | [Codex](https://github.com/openai/codex) | GPT-6.2 Astra | **74%** | 76% | 49 s | 71% |
+| 2 | [nanobot](https://github.com/HKUDS/nanobot) | Claude Sonnet 5.5 | **68%** | 75% | 36 s | 64% |
+| 3 | [Pi](https://github.com/earendil-works/pi) | Claude Sonnet 5.5 | **57%** | 62% | 39 s | 39% |
+| 4 | [OpenClaw](https://github.com/openclaw/openclaw) | Claude Sonnet 5.5 | **53%** | 61% | 93 s | 39% |
+| 5 | [Nod](https://github.com/n8n-io/nod) | Claude Sonnet 5.5 | **51%** | 62% | 67 s | 39% |
+| 6 | [Claude Code](https://github.com/anthropics/claude-code) | Claude Sonnet 5.5 | **51%** | 56% | 27 s | 38% |
+| 7 | [Hermes](https://github.com/NousResearch/hermes-agent) | Claude Sonnet 5.5 | **50%** | 57% | 90 s | 35% |
 
 Trusted, Done and Median time are over the full suite of 50 tasks (79 to 100 runs per agent); 14 of those tasks are
 public here, the rest are held out. Six agents share one model, so their differences come from the agent; Codex
