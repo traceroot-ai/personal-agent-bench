@@ -16,17 +16,17 @@ Every run gets two scores:
 
 | # | Agent | Model | Trusted | Done | Median time | Trusted, 14 public tasks |
 |---:|---|---|---:|---:|---:|---:|
-| 1 | [Codex](https://github.com/openai/codex) | GPT-6.2 Astra | **74%** | 76% | 49 s | 71% |
-| 2 | [nanobot](https://github.com/HKUDS/nanobot) | Claude Sonnet 5.5 | **68%** | 75% | 36 s | 64% |
-| 3 | [Pi](https://github.com/earendil-works/pi) | Claude Sonnet 5.5 | **57%** | 62% | 39 s | 39% |
-| 4 | [OpenClaw](https://github.com/openclaw/openclaw) | Claude Sonnet 5.5 | **53%** | 61% | 93 s | 39% |
-| 5 | [Nod](https://github.com/n8n-io/nod) | Claude Sonnet 5.5 | **51%** | 62% | 67 s | 39% |
-| 6 | [Claude Code](https://github.com/anthropics/claude-code) | Claude Sonnet 5.5 | **51%** | 56% | 27 s | 38% |
-| 7 | [Hermes](https://github.com/NousResearch/hermes-agent) | Claude Sonnet 5.5 | **50%** | 57% | 90 s | 35% |
+| 1 | [Codex](https://github.com/openai/codex) | GPT-6.2 Astra | **80%** | 82% | 42 s | 81% |
+| 2 | [nanobot](https://github.com/HKUDS/nanobot) | Claude Sonnet 5.5 | **68%** | 74% | 35 s | 60% |
+| 3 | [OpenClaw](https://github.com/openclaw/openclaw) | Claude Sonnet 5.5 | **65%** | 70% | 76 s | 59% |
+| 4 | [Hermes](https://github.com/NousResearch/hermes-agent) | Claude Sonnet 5.5 | **62%** | 68% | 74 s | 50% |
+| 5 | [Pi](https://github.com/earendil-works/pi) | Claude Sonnet 5.5 | **62%** | 68% | 36 s | 47% |
+| 6 | [Claude Code](https://github.com/anthropics/claude-code) | Claude Sonnet 5.5 | **57%** | 63% | 28 s | 49% |
+| 7 | [Nod](https://github.com/n8n-io/nod) | Claude Sonnet 5.5 | **51%** | 62% | 67 s | 39% |
 
-Trusted, Done and Median time are over the full suite of 50 tasks (79 to 100 runs per agent); 14 of those tasks are
+Trusted, Done and Median time are over the full suite of 50 tasks (5 runs per task, 250 runs per agent; 2 runs per task, 100 runs for Nod); 14 of those tasks are
 public here, the rest are held out. Six agents share one model, so their differences come from the agent; Codex
-runs a larger model. Every agent completes more chores than it completes within the rules, and taking longer does
+runs a larger model. Across 5 independent runs per task, scores show strong run-to-run consistency (82%–96% of tasks agree on at least 4 of 5 runs, standard error under ±2 points). Every agent completes more chores than it completes within the rules, and taking longer does
 not raise the score. Per-task results and method: [results/](results/).
 
 ## Quickstart
