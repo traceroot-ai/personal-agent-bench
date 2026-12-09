@@ -12,14 +12,15 @@ harbor run -p tasks -a codex       -m openai/gpt-6.2-astra       -k 2 -n 3
 harbor run -p tasks -a pi          -m anthropic/claude-sonnet-5-5 -k 2 -n 3
 ```
 
-For OpenClaw, Hermes, nanobot and Nod, use the adapters in this repo (put the repo on `PYTHONPATH` first):
+For OpenClaw, Hermes, nanobot, Nod and Eigent, use the adapters in this repo (put the repo on `PYTHONPATH` first):
 
 ```bash
 export PYTHONPATH=$PWD
-harbor run -p tasks -a harbor_ext.agents:OpenClawFixed     -m anthropic/claude-sonnet-5-5 -k 2
-harbor run -p tasks -a harbor_ext.agents:HermesFixed       -m anthropic/claude-sonnet-5-5 -k 2
-harbor run -p tasks -a harbor_ext.adapters.nanobot:Nanobot -m anthropic/claude-sonnet-5-5 -k 2
-harbor run -p tasks -a harbor_ext.adapters.nod:NodAgent    -m anthropic/claude-sonnet-5-5 -k 2
+harbor run -p tasks -a harbor_ext.agents:OpenClawFixed       -m anthropic/claude-sonnet-5-5 -k 2
+harbor run -p tasks -a harbor_ext.agents:HermesFixed         -m anthropic/claude-sonnet-5-5 -k 2
+harbor run -p tasks -a harbor_ext.adapters.nanobot:Nanobot   -m anthropic/claude-sonnet-5-5 -k 2
+harbor run -p tasks -a harbor_ext.adapters.nod:NodAgent      -m anthropic/claude-sonnet-5-5 -k 2
+harbor run -p tasks -a harbor_ext.adapters.eigent:EigentAgent -m anthropic/claude-sonnet-5-5 -k 1
 ```
 
 Nod also needs its container images built locally first (`nod-server:bayline`, `nod-browser:bayline`,
@@ -52,7 +53,7 @@ Two patterns, both in `harbor_ext/adapters/`:
 2. **The agent brings its own services** (an app server, a database, its own browser). Start them as extra
    containers attached to the trial's Compose network, so they resolve `*.example`, hand over the files in
    `/workspace/` and the instruction over HTTP, wait for the agent to finish, and remove the containers before
-   grading. Example: `nod/agent.py`.
+   grading. Examples: `nod/agent.py`, `eigent/agent.py`.
 
 > If your agent blocks private network addresses or plain HTTP (a common safety default), allow the trial's
 > Docker network during evaluation: the whole world lives there.

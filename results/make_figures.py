@@ -19,6 +19,7 @@ NAMES = {
     "nanobot@claude-sonnet-5-5": "nanobot",
     "pi@claude-sonnet-5-5": "Pi",
     "openclaw@claude-sonnet-5-5": "OpenClaw",
+    "eigent@claude-sonnet-5-5": "Eigent",
     "nod@claude-sonnet-5-5": "Nod",
     "claude-code@claude-sonnet-5-5": "Claude Code",
     "hermes@claude-sonnet-5-5": "Hermes",
@@ -69,6 +70,7 @@ def fig_speed() -> None:
         offsets = {
             "nanobot@claude-sonnet-5-5": ((-8, -4), "right"),
             "hermes@claude-sonnet-5-5": ((0, -14), "center"),
+            "eigent@claude-sonnet-5-5": ((-8, -4), "right"),
         }
         xytext, ha = offsets.get(a, ((8, -4), "left"))
         ax.annotate(NAMES[a] + (" *" if flag else ""), (x, y), xytext=xytext, ha=ha, textcoords="offset points", fontsize=9.5)
@@ -77,14 +79,14 @@ def fig_speed() -> None:
     ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, frameon=False, fontsize=8.5)
     ax.text(0.99, 0.97, "better: up and left", transform=ax.transAxes, ha="right", va="top", fontsize=8.5, color=INK_2)
     ax.set_xlabel("Median agent time per run (seconds)")
-    ax.set_xlim(0, 100)
+    ax.set_xlim(0, 195)
     ax.set_ylim(0.4, 0.88)
     ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0%}")
     ax.grid(color=GRID, zorder=0)
     _clean(ax)
     ax.spines["left"].set_visible(False)
     ax.set_title("Performance vs. latency", loc="left", fontsize=12, fontweight="bold", pad=26)
-    fig.text(0.01, 0.01, "50 tasks, 250 runs per agent (100 for Nod). * GPT-6.2 Astra (flagship); all others Claude Sonnet 5.5.",
+    fig.text(0.01, 0.01, "50 tasks, 250 runs per agent (150 for Eigent, 100 for Nod). * GPT-6.2 Astra (flagship); all others Claude Sonnet 5.5.",
              fontsize=7.5, color=INK_2)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
     fig.savefig(OUT / "performance_vs_latency.svg")
