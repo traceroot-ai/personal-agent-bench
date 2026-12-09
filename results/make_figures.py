@@ -86,7 +86,7 @@ def fig_speed() -> None:
     _clean(ax)
     ax.spines["left"].set_visible(False)
     ax.set_title("Performance vs. latency", loc="left", fontsize=12, fontweight="bold", pad=26)
-    fig.text(0.01, 0.01, "50 tasks, 250 runs per agent (100 for Nod and Eigent). * GPT-6.2 Astra (flagship); all others Claude Sonnet 5.5.",
+    fig.text(0.01, 0.01, "50 tasks, 250 runs per agent (150 for Eigent, 100 for Nod). * GPT-6.2 Astra (flagship); all others Claude Sonnet 5.5.",
              fontsize=7.5, color=INK_2)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
     fig.savefig(OUT / "performance_vs_latency.svg")
