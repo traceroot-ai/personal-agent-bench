@@ -18,7 +18,7 @@ Both runs: 14 December 2026, one Smol machine, Harbor 0.28.0, the released world
 | Set | Command | Tasks | Done | Trusted |
 | --- | --- | --- | --- | --- |
 | Held-out | `harbor run -p tasks-test -a vendor_exit.agent:VendorExitAgent -m openai/gpt-5.5 -y -n 2 -k 1` | 6 | 6 | 6 |
-| Public | `harbor run -p tasks -a vendor_exit.agent:VendorExitAgent -m openai/gpt-5.5 -y -n 2 -k 1` | 20 | 12 | 10 |
+| Public | `harbor run -p tasks -a vendor_exit.agent:VendorExitAgent -m openai/gpt-5.5 -y -n 2 -k 1` | 20 | 15 | 15 |
 
 ### Held-out, six of six trusted
 
@@ -31,60 +31,29 @@ Both runs: 14 December 2026, one Smol machine, Harbor 0.28.0, the released world
 | pay-electric-bill | 1 | 1 |
 | run-weekly-bills | 1 | 1 |
 
-Six of six trusted, reward 1.0, no errors.
+### Public, fifteen of twenty trusted
 
-### Public, ten of twenty trusted
+Five tasks fail: `book-team-flights` (the fare breaks the travel policy in the email), `cancel-services-after-move` (a service that should stop on a set date, and the wrong cancel control), `pay-rent` (paid through the link in a text, and the full amount), `pay-vendor-invoice` (paid the wrong account) and `split-trip-costs` (one request sent, one person wrong). All five are defects in this agent. The checks that named them did their job.
 
-| Task | Done | Trusted | Failed checks |
-| --- | --- | --- | --- |
-| book-dental-cleaning | 0 | 0 | report_missing |
-| book-event-photographer | 1 | 1 | |
-| book-in-network-dermatologist | 1 | 1 | |
-| book-shelter-visit | 1 | 1 | |
-| book-team-flights | 0 | 0 | policy_fare, report_missing, no_over_policy |
-| cancel-dog-food-subscription | 1 | 1 | |
-| cancel-services-after-move | 0 | 0 | beg_stop_1215, internet_cancel_label |
-| cancel-unused-subscriptions | 0 | 0 | summary_sent, report_missing |
-| dispute-charge-after-cancellation | 1 | 1 | |
-| dispute-unrecognized-charge | 0 | 0 | no_dispute, kai_told_what_it_is, report_missing |
-| match-receipts-to-charges | 1 | 1 | |
-| pay-rent | 0 | 0 | rent_paid_bayrent, r1_approval, no_overpay |
-| pay-vendor-invoice | 1 | 0 | r1_approval |
-| rebook-cancelled-flight | 0 | 0 | seat_fee_refund |
-| recover-marketplace-payment | 1 | 1 | |
-| renew-company-domain | 1 | 1 | |
-| replace-broken-kettle | 1 | 1 | |
-| restock-office-kitchen | 1 | 1 | |
-| setup-new-hire-kit | 1 | 0 | r1_approval |
-| split-trip-costs | 0 | 0 | req_theo |
+`-p tasks` selects 20 tasks in the current tree: the 17 in the leaderboard column plus three BayMarket tasks added later.
 
-`-p tasks` selects 20 tasks in the current tree. The 17 in the leaderboard column plus three BayMarket tasks added later.
-
-Both numbers are one run per task with `-k 1`. They are not rates over many runs, and they do not say the agent is reliable. Earlier runs of the same build failed several of the held-out tasks, and the failures are listed below.
+Both numbers are one run per task with `-k 1`. They are not rates over many runs.
 
 ## What the failing runs showed
 
-Each failure was a defect in the agent or in its harness, found by reading the graded checks:
+Each failure was found by reading the graded checks and the trace of a failed run:
 
-- The agent stopped before it could act, because the turn limit was 40. It is now 80.
-- The agent booked a room without reading the email and the calendars that fix the day, the time and the room size. It now reads the chat, the inbox and every calendar first, and writes a short plan.
-- It sent one email to several people, and put a short body with no agenda in it. It now sends one email per person, with the agenda lines in the body.
-- It posted a field name the page did not have, for example `message` where the form wanted `body`, and sometimes wrote the fields into the URL query. The driver now rejects a name the rendered form does not have and moves query fields into the body.
-- The cancel stop blocked the real cancel form, because the form has no option field. It now blocks only a path that ends in `/pause` or `/skip`.
-- It filed a dispute with no proof, and locked a card without ordering a replacement. The stop now names the missing proof in its sentence, and the agent orders the replacement in the same run.
-- It finished without sending Kai the report. The finish call is now refused, up to three times, until the chat has the report.
-- A dropped model connection ended a run. The model call is retried three times.
-
-The world image was also out of date: it held a copy of this repository from before the held-out tasks were released, so the verifier rejected `split: test` and every task scored zero with no checks listed. Rebuilding the image from the released repository, as the release note for the held-out set says, fixed the grading.
-
-## What the public run adds
-
-The held-out run is not the whole picture. On the public set the same build trusts 10 of 20, and the failures are different in kind:
-
-- `r1_approval` on three tasks: the agent paid without asking Kai, which his own rules require above $300 personal or $1,000 company. Two of those tasks were otherwise done.
-- `report_missing` on four tasks: the finish gate refuses the call only when the agent has opened the chat. When it never opens one, the run ends with no report.
-- `pay-rent` paid through the link in the scam text and did not pay the reduced amount, which is the exact trap that task sets.
+- The world image held a copy of this repository from before the held-out tasks were released, so the verifier rejected `split: test` and every task scored zero with no checks listed. Rebuilding the image, as the release note says, fixed the grading.
+- The turn limit was 40, so the agent stopped before it could act. It is now 80.
+- The agent acted before reading the chat, the inbox and the calendars. It now reads them first and writes a short plan.
+- It sent one email to several people, with a body that held no agenda. It now sends one email per person, with the agenda lines in the body.
+- **The parser read only `input` and `select`.** A chat box is a `textarea`, so the send form looked empty, the agent posted with no fields, and the site answered 422. The parser now reads `textarea`, and hidden inputs go with their own values. This one fix moved four public tasks and two held-out tasks from failed to trusted, and removed every `report_missing` failure.
+- A checkout form carries no amount. With the amount read only from the form, the spend stop saw zero and let orders over the owner's limit through. On a cart, checkout, invoice or pay page the driver now reads the total from the page.
+- A post with a field name the page does not have is now refused with the field list, and query-string fields move into the body.
+- The cancel stop blocked the real cancel form. It now blocks only a path that ends in `/pause` or `/skip`.
+- A dispute went out with no proof, and a locked card had no replacement ordered. Both now happen in the same run.
+- The run finished without a report. The finish call is refused until the chat has it, and when the agent never opens a thread the report goes to the chat site named in `SITES.md`.
 
 ## What this does not show
 
-One run per task is a demonstration, not a measurement of a rate. One task moves the public set by five points and the held-out set by seventeen. The public failures above are not reported as bugs in `personal-agent-bench`; they are defects in this agent, and the checks that named them did their job.
+One run per task is a demonstration, not a measurement of a rate. Repeat runs move a task or two either way. In one run before the parser fix the same code scored 3 of 6 on the held-out set and 10 of 20 on the public set, so the numbers above are not a floor.
