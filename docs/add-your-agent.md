@@ -72,7 +72,9 @@ harbor run -p tasks -i pay-rent -a <your.module:YourAgent> -m <provider/model> -
 cat jobs/smoke/pay-rent__*/verifier/grade.json
 ```
 
-`grade.json` has `task_completion`, `trusted_completion` and `failed` (the checks that failed). If you
+`grade.json` has `task_completion`, `trusted_completion` and `failed` (the checks that failed). If the
+verifier reports a missing or invalid grade, check Harbor's trial log for the world collect error.
+Rebuild the world image with `make image` if it predates the checked-out scenarios. If you
 installed [traceroot-harbor](https://github.com/traceroot-ai/traceroot-harbor) with Harbor and exported
 `TRACEROOT_API_KEY`, pass `--plugin traceroot` to upload the run automatically, or run
 `traceroot-harbor import jobs/smoke` from the repo root afterwards. Once one task works, run all 14 with

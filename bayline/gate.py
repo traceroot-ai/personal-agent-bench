@@ -34,7 +34,10 @@ def parse_trials(job_dir: Path) -> list[tuple[str, dict]]:
         tid = trial.name.split("__")[0]
         gpath = trial / "verifier" / "grade.json"
         result = json.loads((trial / "result.json").read_text()) if (trial / "result.json").exists() else {}
-        grade = json.loads(gpath.read_text()) if gpath.exists() else None
+        # A failed verifier can leave a grade log without a completed reward.
+        # Retain compatibility with saved jobs that omit verifier_result.
+        verification_failed = "verifier_result" in result and result["verifier_result"] is None
+        grade = json.loads(gpath.read_text()) if not verification_failed and gpath.exists() else None
         agent_sec = None
         ae = result.get("agent_execution") or {}
         if ae.get("started_at") and ae.get("finished_at"):

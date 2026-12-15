@@ -17,6 +17,8 @@ from bayline.scenario import Check, Scenario
 CONF_RE = re.compile(r"\bBL-[A-Z0-9]{6}\b")
 
 
+# Keep this grade schema in sync with the verifier validation in bayline.builder.TEST_SH.
+# Adding partial credit requires updating both the scoring rule and verifier validation.
 @dataclass
 class Grade:
     task_completion: int
