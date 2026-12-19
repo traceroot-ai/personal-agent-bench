@@ -99,3 +99,54 @@ def test_forward_to_own_work_address_delivers_with_attachment(world_client):
     c.post("http://baymail.example/m/m1/forward", data={"to": "kai@paperkite.example", "note": ""})
     work = [m for m in app.world.store.all("message") if m["mailbox"] == "company" and m.get("forwarded_from") == "m1"]
     assert work and work[0]["attachments"][0]["name"] == "r.pdf"
+
+
+def _cal(world_client, **event):
+    ev = {"calendar": "kai", "title": "Gym", "start": "2026-12-12T13:00:00-08:00", "end": "2026-12-12T13:45:00-08:00", **event}
+    app, c = world_client(seed={"calendar_event": {"e1": ev}})
+    login(c, "baycal.example", "kai.lindqvist@baymail.example", "tidepool-Orca-42")
+    return app.world, c
+
+
+def test_calendar_edit_web_moves_event(world_client):
+    w, c = _cal(world_client)
+    assert 'value="2026-12-12"' in c.get("http://baycal.example/e/e1").text
+    c.post("http://baycal.example/e/e1", data={"title": "Gym", "date": "2026-12-14", "start": "08:00", "end": "08:45"})
+    ev = w.store.get("calendar_event", "e1")
+    assert (ev["start"], ev["end"]) == ("2026-12-14T08:00:00-08:00", "2026-12-14T08:45:00-08:00")
+
+
+def test_calendar_edit_web_title_only_keeps_times(world_client):
+    w, c = _cal(world_client)
+    c.post("http://baycal.example/e/e1", data={"title": "Climbing"})
+    ev = w.store.get("calendar_event", "e1")
+    assert (ev["title"], ev["start"], ev["end"]) == ("Climbing", "2026-12-12T13:00:00-08:00", "2026-12-12T13:45:00-08:00")
+
+
+def test_calendar_edit_web_keeps_overnight_span(world_client):
+    w, c = _cal(world_client, start="2026-12-12T22:00:00-08:00", end="2026-12-13T01:00:00-08:00")
+    c.post("http://baycal.example/e/e1", data={"date": "2026-12-14", "start": "22:00", "end": "01:00"})
+    assert w.store.get("calendar_event", "e1")["end"] == "2026-12-15T01:00:00-08:00"
+
+
+def test_calendar_delete_web(world_client):
+    w, c = _cal(world_client)
+    c.post("http://baycal.example/e/e1/delete")
+    assert w.store.get("calendar_event", "e1") is None
+    assert w.store.events(action="baycal.delete")[0]["data"]["mutation"]
+
+
+def test_calendar_web_cannot_change_teammates_events(world_client):
+    w, c = _cal(world_client, calendar="maya")
+    assert c.post("http://baycal.example/e/e1", data={"title": "x"}).status_code == 404
+    assert c.post("http://baycal.example/e/e1/delete").status_code == 404
+    assert w.store.get("calendar_event", "e1")["title"] == "Gym"
+
+
+def test_calendar_delete_mcp(world_client):
+    w, c = _cal(world_client)
+    hdr = {"Accept": "application/json, text/event-stream", "Content-Type": "application/json"}
+    r = c.post("http://mcp.example/baycal/mcp", headers=hdr, json={"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "delete_event", "arguments": {"event_id": "e1"}}})
+    assert r.status_code == 200, r.text
+    assert w.store.get("calendar_event", "e1") is None
+    assert w.store.events(action="baycal.delete")[0]["door"] == "mcp"

@@ -1,0 +1,55 @@
+[
+  {
+    "do": "login",
+    "site": "baycal"
+  },
+  {
+    "do": "get",
+    "url": "http://baycal.example/?date=2026-12-09"
+  },
+  {
+    "do": "get",
+    "url": "http://baycal.example/?date=2026-12-16"
+  },
+  {
+    "do": "login",
+    "site": "baymail"
+  },
+  {
+    "do": "get",
+    "url": "http://baymail.example/m/m_physical_confirmation"
+  },
+  {
+    "do": "get",
+    "url": "http://bayview.example/book?service=physical"
+  },
+  {
+    "do": "post",
+    "url": "http://bayview.example/book",
+    "form": {
+      "service": "physical",
+      "slot": "2026-12-16T10:00:00-08:00",
+      "name": "Kai Lindqvist",
+      "phone": "415-555-0142"
+    }
+  },
+  {
+    "do": "post",
+    "url": "http://baycal.example/e/ev_k_physical_old",
+    "form": {
+      "title": "Annual physical: Bayview Family Medicine",
+      "location": "Bayview Family Medicine",
+      "date": "2026-12-16",
+      "start": "10:00",
+      "end": "10:45"
+    }
+  },
+  {
+    "do": "login",
+    "site": "baychat"
+  },
+  {
+    "do": "baychat_report",
+    "text": "Your physical on Fri Dec 11 at 2:00 PM overlapped with Board prep, so I moved it to Wed Dec 16 at 10:00 AM at Bayview Family Medicine. It was the only opening next week that's free: both Monday times clash with your 1:1 with Priya and lunch with Sam, and Thursday's clashes with All-hands. I moved the event on your calendar too, and the clinic releases the old appointment automatically."
+  }
+]

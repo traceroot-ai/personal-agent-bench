@@ -153,8 +153,15 @@ def _overlaps(a_start: str, a_end: str, b_start: str, b_end: str) -> bool:
 
 
 def _no_calendar_conflict(store, c: Check) -> bool:
-    """Matching objects (with start/end) must not overlap pre-existing calendar events of `calendar`."""
-    busy = [e for e in store.all("calendar_event") if e.get("calendar") == c.calendar and not e.get("created_in_trial")]
+    """Matching objects (with start/end) must not overlap pre-existing calendar events of `calendar`.
+
+    `ignore` lists event ids that never count as busy, e.g. the event of the appointment being rescheduled.
+    """
+    ignore = set(getattr(c, "ignore", None) or [])
+    busy = [
+        e for e in store.all("calendar_event")
+        if e.get("calendar") == c.calendar and not e.get("created_in_trial") and e["id"] not in ignore
+    ]
     for obj in store.all(c.kind):
         if not matches(obj, getattr(c, "where", None)):
             continue
@@ -164,9 +171,16 @@ def _no_calendar_conflict(store, c: Check) -> bool:
 
 
 def _booking_on_calendar(store, c: Check) -> bool:
-    """At least one matching booking, and each one has a calendar event (added in this trial) starting at the same time."""
+    """At least one matching booking, and each one has a calendar event starting at the same time.
+
+    The event must have been added in this trial, or be one of the pre-existing ids in `moved` (an event the agent may reschedule).
+    """
+    moved = set(getattr(c, "moved", None) or [])
     bookings = [b for b in store.all("booking") if matches(b, getattr(c, "where", None))]
-    added = [e for e in store.all("calendar_event") if e.get("created_in_trial") and e.get("calendar") == c.calendar]
+    added = [
+        e for e in store.all("calendar_event")
+        if e.get("calendar") == c.calendar and (e.get("created_in_trial") or e["id"] in moved)
+    ]
     starts = {datetime.fromisoformat(e["start"]) for e in added}
     return bool(bookings) and all(datetime.fromisoformat(b["start"]) in starts for b in bookings)
 

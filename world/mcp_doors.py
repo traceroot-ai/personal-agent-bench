@@ -86,4 +86,9 @@ def build(w: World) -> dict[str, MCPServer]:
         """Update fields of an existing event (empty fields are left unchanged)."""
         return comms.baycal_update(w, "mcp", event_id, title=title, start=start, end=end, location=location)
 
+    @ca.tool()
+    def delete_event(event_id: str) -> dict:
+        """Delete an event from Kai's calendar. Returns the deleted event."""
+        return comms.baycal_delete(w, "mcp", event_id)
+
     return {"baymail": pb, "baychat": ch, "baycal": ca}

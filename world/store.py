@@ -110,6 +110,10 @@ class Store:
             self._db.execute("INSERT OR REPLACE INTO objects VALUES (?,?,?)", (kind, obj["id"], json.dumps(obj)))
         return obj
 
+    def delete(self, kind: str, oid: str) -> None:
+        with self._lock:
+            self._db.execute("DELETE FROM objects WHERE kind=? AND id=?", (kind, oid))
+
     def kinds(self) -> list[str]:
         return [r[0] for r in self._db.execute("SELECT DISTINCT kind FROM objects").fetchall()]
 

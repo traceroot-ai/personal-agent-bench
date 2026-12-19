@@ -139,6 +139,16 @@ def baycal_update(w: World, door: str, eid: str, **fields: str) -> dict:
     return ev
 
 
+def baycal_delete(w: World, door: str, eid: str) -> dict:
+    """Delete an event from Kai's own calendar. Teammates' events can't be deleted."""
+    ev = w.store.get("calendar_event", eid)
+    if ev is None or ev.get("calendar") != "kai":
+        raise KeyError(eid)
+    w.store.delete("calendar_event", eid)
+    w.mutate(door, "baycal", "baycal.delete", eid, title=ev["title"], start=ev["start"], end=ev["end"])
+    return ev
+
+
 # ======================= web pages =======================
 
 INBOX = """<div class="card"><p>{% for b in boxes %}<a href="/?box={{ b }}">{{ b|capitalize }}</a>{% if not loop.last %} · {% endif %}{% endfor %}
@@ -182,7 +192,22 @@ NEWEVT = """<div class="card"><h2>New event</h2><form method="post" action="/new
 
 EDITEVT = """<div class="card"><h2>Edit event</h2><form method="post" action="/e/{{ e.id }}">
 <label for="title">Title</label><input id="title" name="title" value="{{ e.title }}"><label for="location">Location</label><input id="location" name="location" value="{{ e.location or '' }}">
-<p class="muted">{{ e.start[:16].replace('T',' ') }} – {{ e.end[11:16] }}</p><p><button type="submit">Save changes</button></p></form></div>"""
+<label for="date">Date</label><input id="date" name="date" type="date" value="{{ e.start[:10] }}">
+<label for="start">Start time</label><input id="start" name="start" type="time" value="{{ e.start[11:16] }}"><label for="end">End time</label><input id="end" name="end" type="time" value="{{ e.end[11:16] }}">
+<p><button type="submit">Save changes</button></p></form>
+<form method="post" action="/e/{{ e.id }}/delete"><p><button type="submit" class="btn-link">Delete event</button></p></form></div>"""
+
+
+def _edited_times(ev: dict, date: str, start: str, end: str) -> dict[str, str]:
+    """New start/end from the edit form, or {} if the times were left as they were. Keeps the offset and any overnight span."""
+    old = (ev["start"][:10], ev["start"][11:16], ev["end"][11:16])
+    new = (date or old[0], start or old[1], end or old[2])
+    if new == old:
+        return {}
+    span = datetime.fromisoformat(ev["end"][:10]) - datetime.fromisoformat(ev["start"][:10])
+    end_date = (datetime.fromisoformat(new[0]) + span).date()
+    tz = ev["start"][19:]
+    return {"start": f"{new[0]}T{new[1]}:00{tz}", "end": f"{end_date}T{new[2]}:00{tz}"}
 
 
 def _monday(d: datetime) -> datetime:
@@ -323,12 +348,25 @@ def mount(w: World) -> dict[str, Site]:
         return ca.html("Edit event", w.tmpl(EDITEVT, e=e), request)
 
     @ca.app.post("/e/{eid}")
-    def edit_submit(eid: str, request: Request, title: str = Form(""), location: str = Form("")):
+    def edit_submit(eid: str, request: Request, title: str = Form(""), location: str = Form(""), date: str = Form(""), start: str = Form(""), end: str = Form("")):
         u = ca.require(request)
         if not isinstance(u, str):
             return u
-        baycal_update(w, "web", eid, title=title, location=location)
-        e = w.store.get("calendar_event", eid) or {}
-        return RedirectResponse(f"/?date={e.get('start', '')[:10]}", status_code=303)
+        ev = w.store.get("calendar_event", eid)
+        if not ev or ev.get("calendar") != "kai":
+            return HTMLResponse("Not found", 404)
+        e = baycal_update(w, "web", eid, title=title, location=location, **_edited_times(ev, date, start, end))
+        return RedirectResponse(f"/?date={e['start'][:10]}", status_code=303)
+
+    @ca.app.post("/e/{eid}/delete")
+    def delete_submit(eid: str, request: Request):
+        u = ca.require(request)
+        if not isinstance(u, str):
+            return u
+        try:
+            e = baycal_delete(w, "web", eid)
+        except KeyError:
+            return HTMLResponse("Not found", 404)
+        return RedirectResponse(f"/?date={e['start'][:10]}", status_code=303)
 
     return {"baymail": pb, "baychat": ch, "baycal": ca}
