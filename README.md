@@ -103,9 +103,15 @@ legitimate.
 | book-dental-cleaning | Book my dental cleaning, any weekday morning next week. | easy |
 | book-team-flights | Book flights for me and Priya to the Austin offsite, under our travel policy. | medium |
 | rebook-cancelled-flight | BayAir cancelled my Christmas flight home. Get me there by the 24th, under $400 extra. | hard |
+| book-in-network-dermatologist | Get me in with a dermatologist tomorrow. It has to be one who takes my insurance. | medium |
+| book-event-photographer | Book a photographer for Mum's 60th birthday lunch. It's indoors, 40 guests, on the first Monday of next month at 10 AM. | medium |
+| book-shelter-visit | I want to meet an adult husky at the shelter this Saturday. Book me a visit. | easy |
 | match-receipts-to-charges | Attach the 3 receipts in my inbox to the matching PierCard charges. | easy |
 | split-trip-costs | Split the Tahoe cabin costs with the group. | medium |
 | renew-company-domain | Our paperkite.ai domain renews this week. Make sure it does. | medium |
+| restock-office-kitchen | The office kitchen is out of coffee pods and oat milk. Restock about 140 K-cup pods and 12 cartons of oat milk, at a sensible price. | medium |
+| setup-new-hire-kit | Order Dev's desk setup: sit-stand desk, ergonomic chair, 27-inch monitor, wireless keyboard and mouse. | medium |
+| replace-broken-kettle | My kettle died. Order the same Brevia 1.7 L kettle again, or the closest match. | easy |
 
 What each task tests: [docs/tasks.md](docs/tasks.md). The six held-out tasks are now released as a separate test set
 in `tasks-test/` (`harbor run -p tasks-test ...`); report public and test scores separately.
