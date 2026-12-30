@@ -117,6 +117,22 @@ PROVIDER_ENV_KEYS: dict[str, tuple[str, ...]] = {
 }
 
 
+THREAD_ID_PATTERN = re.compile(r"^[A-Za-z0-9_-]+$")
+
+
+def validate_thread_id(thread_id: Any) -> str:
+    """Validate a thread id returned by the nod-server /api/state response.
+
+    The value is server-controlled data, so it must never be trusted as a
+    shell fragment or a raw path component: anything outside the allowlist
+    (path separators, ``..``, whitespace, shell metacharacters, empty or
+    non-string values) is rejected before the id reaches a command.
+    """
+    if not isinstance(thread_id, str) or not THREAD_ID_PATTERN.match(thread_id):
+        raise ValueError(f"Invalid Nod thread id from /api/state: {thread_id!r}")
+    return thread_id
+
+
 def sanitize_compose_project(session_id: str) -> str:
     name = session_id.lower()
     if not re.match(r"^[a-z0-9]", name):
@@ -575,7 +591,11 @@ class NodAgent(BaseAgent):
             ws_container,
             "sh",
             "-c",
-            f"cat > {dest} && chown -R node:node /workspace",
+            # dest is passed as an argv entry ($1), never interpolated into
+            # the shell string, so a crafted path cannot break out of it.
+            'cat > "$1" && chown -R node:node /workspace',
+            "sh",
+            dest,
             input_text=content,
         )
 
@@ -583,7 +603,7 @@ class NodAgent(BaseAgent):
         status, state = await asyncio.to_thread(client.request, "GET", "/api/state")
         if status != 200:
             raise RuntimeError(f"GET /api/state failed ({status}): {state}")
-        thread_id = state["threadId"]
+        thread_id = validate_thread_id(state.get("threadId"))
         ws_container = f"nod-workspace-{self._stack_suffix}"
 
         # Optionally apply reasoning effort if requested
@@ -612,15 +632,29 @@ class NodAgent(BaseAgent):
                 await self._write_workspace_file(ws_container, f"/workspace/{filename}", text)
                 await self._write_workspace_file(ws_container, f"/workspace/{thread_id}/{filename}", text)
 
+        # thread_id is validated above; pass the paths as argv entries to
+        # mkdir/chown instead of interpolating them into a sh -c string.
         await asyncio.to_thread(
             self._docker,
             "exec",
             "-u",
             "root",
             ws_container,
-            "sh",
-            "-c",
-            f"mkdir -p /workspace/files /workspace/{thread_id}/files && chown -R node:node /workspace",
+            "mkdir",
+            "-p",
+            "/workspace/files",
+            f"/workspace/{thread_id}/files",
+        )
+        await asyncio.to_thread(
+            self._docker,
+            "exec",
+            "-u",
+            "root",
+            ws_container,
+            "chown",
+            "-R",
+            "node:node",
+            "/workspace",
         )
 
         # Configure Nod preferences
