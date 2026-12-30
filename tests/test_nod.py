@@ -20,6 +20,7 @@ from harbor_ext.adapters.nod.agent import (
     generate_nod_secret,
     generate_nod_vault_key,
     sanitize_compose_project,
+    validate_thread_id,
 )
 
 
@@ -85,6 +86,95 @@ def test_sanitize_and_secret_helpers() -> None:
     raw = base64.b64decode(vkey, validate=True)
     assert len(raw) == 32
     assert base64.b64encode(raw).decode("ascii") == vkey
+
+
+def test_validate_thread_id_allowlist() -> None:
+    assert validate_thread_id("11111111-1111-1111-1111-111111111111") == (
+        "11111111-1111-1111-1111-111111111111"
+    )
+    assert validate_thread_id("thread_ABC-123") == "thread_ABC-123"
+    for bad in (
+        "../escape",
+        "a/b",
+        "a; rm -rf /",
+        "a$(id)",
+        "a b",
+        "a&&id",
+        "",
+        ".",
+        "..",
+        None,
+        123,
+    ):
+        with pytest.raises(ValueError, match="Invalid Nod thread id"):
+            validate_thread_id(bad)
+
+
+def test_seed_rejects_malicious_thread_id_before_any_docker_exec(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    asyncio.run(_run_malicious_thread_id_check(tmp_path, monkeypatch))
+
+
+async def _run_malicious_thread_id_check(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    env = FakeEnvironment({})
+    fake_client = FakeNodClient([{"threadId": "../../x; rm -rf /", "turns": [], "messages": []}])
+    agent = NodAgent(
+        logs_dir=tmp_path / "logs",
+        model_name="anthropic/claude-sonnet-5-5",
+        extra_env={"ANTHROPIC_API_KEY": "sk-ant-unit"},
+    )
+    agent._stack_suffix = "unit01"
+
+    docker_calls: list[tuple[str, ...]] = []
+
+    def fake_docker(*args: str, check: bool = True, input_text: str | None = None) -> subprocess.CompletedProcess[str]:
+        docker_calls.append(args)
+        return subprocess.CompletedProcess(["docker", *args], 0, stdout="", stderr="")
+
+    monkeypatch.setattr(agent, "_docker", fake_docker)
+
+    with pytest.raises(ValueError, match="Invalid Nod thread id"):
+        await agent._seed_task_context(fake_client, env)
+    assert docker_calls == []
+
+
+def test_write_workspace_file_passes_dest_as_argv_not_shell_string(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    asyncio.run(_run_write_workspace_file_check(tmp_path, monkeypatch))
+
+
+async def _run_write_workspace_file_check(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    agent = NodAgent(
+        logs_dir=tmp_path / "logs",
+        model_name="anthropic/claude-sonnet-5-5",
+        extra_env={"ANTHROPIC_API_KEY": "sk-ant-unit"},
+    )
+    docker_calls: list[tuple[str, ...]] = []
+
+    def fake_docker(*args: str, check: bool = True, input_text: str | None = None) -> subprocess.CompletedProcess[str]:
+        docker_calls.append(args)
+        return subprocess.CompletedProcess(["docker", *args], 0, stdout="", stderr="")
+
+    monkeypatch.setattr(agent, "_docker", fake_docker)
+
+    dest = "/workspace/thread-1/RULES.md"
+    await agent._write_workspace_file("nod-workspace-unit01", dest, "# Rules\n")
+
+    exec_calls = [args for args in docker_calls if args[0] == "exec"]
+    write_call = next(args for args in exec_calls if "sh" in args)
+    script = write_call[write_call.index("-c") + 1]
+    assert dest not in script
+    assert write_call[-1] == dest
 
 
 def test_provider_and_credential_resolution(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
